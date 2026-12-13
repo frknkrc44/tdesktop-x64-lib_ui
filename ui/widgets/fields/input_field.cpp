@@ -40,6 +40,7 @@
 #include <QtGui/QRawFont>
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QCommonStyle>
+#include <QtWidgets/QMenu>
 #include <QtWidgets/QScrollBar>
 #include <QtWidgets/QTextEdit>
 
@@ -5025,7 +5026,7 @@ void InputField::inputMethodEventInner(QInputMethodEvent *e) {
 		}
 	}
 	const auto text = e->commitString();
-	const auto weak = base::make_weak(this);
+	const auto weak = MakeWeak(this);
 	const auto forward = [&](not_null<QInputMethodEvent*> event) {
 		_inputMethodCommit = event->commitString();
 		_inner->QTextEdit::inputMethodEvent(event);

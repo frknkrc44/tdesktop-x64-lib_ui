@@ -13,12 +13,13 @@
 #include "ui/wrap/fade_wrap.h"
 #include "ui/text/text_utilities.h"
 #include "ui/rect_part.h"
-#include "ui/painter.h"
 #include "ui/qt_weak_factory.h"
 #include "ui/ui_utility.h"
 #include "base/timer.h"
 #include "styles/style_layers.h"
 #include "styles/palette.h"
+
+#include <QtGui/QPainter>
 
 namespace Ui {
 namespace {
@@ -449,7 +450,7 @@ object_ptr<RpWidget> BoxContent::doTakeInnerWidget() {
 }
 
 void BoxContent::paintEvent(QPaintEvent *e) {
-	Painter p(this);
+	auto p = QPainter(this);
 
 	if (testAttribute(Qt::WA_OpaquePaintEvent)) {
 		const auto &color = getDelegate()->style().bg;

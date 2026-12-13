@@ -130,6 +130,24 @@ rpl::producer<not_null<QScreen*>> RpWidgetWrap::screenValue() const {
 	return stream.events_starting_with(rpWidget()->screen());
 }
 
+rpl::producer<qreal> RpWidgetWrap::dpiValue() const {
+	return screenValue() | rpl::map([](not_null<QScreen*> screen) {
+		return rpl::single(
+			screen->logicalDotsPerInch()
+		) | rpl::then(
+			base::qt_signal_producer(
+				screen.get(),
+				&QScreen::logicalDotsPerInchChanged
+			)
+		);
+	}) | rpl::flatten_latest() | rpl::distinct_until_changed();
+}
+
+rpl::producer<qreal> RpWidgetWrap::dprValue() const {
+	auto &stream = eventStreams().dpr;
+	return stream.events_starting_with(rpWidget()->devicePixelRatioF());
+}
+
 rpl::producer<bool> RpWidgetWrap::windowActiveValue() const {
 	auto &stream = eventStreams().windowActive;
 	return stream.events_starting_with(
@@ -291,6 +309,19 @@ bool RpWidgetWrap::handleEvent(QEvent *event) {
 		}
 	} break;
 
+	case QEvent::DevicePixelRatioChange: {
+		if (streams->dpr.has_consumers()) {
+			const auto dpr = rpWidget()->devicePixelRatioF();
+			if (!allAreObserved) {
+				that = rpWidget();
+			}
+			streams->dpr.fire_copy(dpr);
+			if (!that) {
+				return true;
+			}
+		}
+	} break;
+
 	case QEvent::Paint:
 		if (streams->paint.has_consumers()) {
 			if (!allAreObserved) {
@@ -437,6 +468,10 @@ QAccessible::Role RpWidget::accessibilityChildSubItemRole() const {
 }
 
 QString RpWidget::accessibilityChildSubItemName(int row, int column) const {
+	return QString();
+}
+
+QString RpWidget::accessibilityChildSubItemDescription(int row, int column) const {
 	return QString();
 }
 
